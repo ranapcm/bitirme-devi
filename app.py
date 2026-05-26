@@ -1,6 +1,5 @@
-
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 import os
 import predict_fusion
 import tempfile
@@ -12,25 +11,33 @@ st.markdown("""
 Bu sistem, çocukların çizdiği aile resimlerini analiz ederek:
 - **Duygu Durumu** (Mutlu, Üzgün, Korku, Öfkeli)
 - **KFD (Kinetik Aile Çizimi) Analizi** (Yerleşim, Etkileşimler)
-hakkında öngörüler sunar.
+tahminleri sunar.
 """)
 
 # Sidebar
 st.sidebar.header("Resim Yükle")
+st.sidebar.warning("⚠️ **Önemli Not:** Mobil cihazlardan yükleme yapıyorsanız veya resmi transfer ettiyseniz, görselin kalitesinin düşmemesi (WhatsApp vb. uygulamaların resmi sıkıştırmaması) ve resmin net/dik olması analizin doğruluğu için çok önemlidir.")
+
 uploaded_file = st.sidebar.file_uploader("Bir resim seçin...", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
+    # Open image and correct EXIF orientation (especially for mobile uploads)
+    raw_image = Image.open(uploaded_file)
+    image = ImageOps.exif_transpose(raw_image)
+    
     # Save temp file
-    with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(uploaded_file.name)[1]) as tmp_file:
-        tmp_file.write(uploaded_file.getvalue())
+    suffix = os.path.splitext(uploaded_file.name)[1]
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_file:
         tmp_path = tmp_file.name
+    
+    # Save the corrected image
+    image.save(tmp_path)
 
     # Display Image
     col1, col2 = st.columns([1, 1])
     
     with col1:
         st.subheader("Yüklenen Resim")
-        image = Image.open(uploaded_file)
         st.image(image, use_column_width=True)
         
     with col2:
