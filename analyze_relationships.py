@@ -86,9 +86,9 @@ class RelationshipAnalyzer:
         """Standard YOLO modeli ile hayvanları tespit eder (Kedi, Köpek vb.)."""
         try:
             # Standart modeli yükle (Cache'den veya indirerek)
-            # Not: Bu biraz yavaş olabilir, normalde init'te yüklenmeli ama 
-            # hafıza korumak için sadece gerektiğinde çağırıyoruz.
-            animal_model = YOLO("yolov8n.pt") 
+            if not hasattr(self, 'animal_model'):
+                self.animal_model = YOLO("yolov8n.pt") 
+            animal_model = self.animal_model
             results = animal_model.predict(image_path, verbose=False, conf=0.3)
             
             detected = []
