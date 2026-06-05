@@ -19,6 +19,8 @@ stats_path = "fusion_stats.json"
 img_size = (224, 224)
 classes = ["Angry", "Fear", "Happy", "Sad"]
 
+ 
+
 # MLP Modeli Tanımı (Eğitimdeki ile AYNI olmalı)
 class FusionMLP(nn.Module):
     def __init__(self, input_dim, num_classes):
@@ -108,6 +110,7 @@ def extract_color_features(analyzer, img_path):
     except Exception as e:
         print(f"Color extract error {img_path}: {e}")
         return np.zeros(len(COLOR_ORDER), dtype=np.float32)
+ 
 
 def tr_emotion(eng):
     mapping = {"Angry": "Öfkeli", "Fear": "Korku/Endişe", "Happy": "Mutlu", "Sad": "Üzgün"}
@@ -141,6 +144,7 @@ def print_cli_report(result):
     style = result.get('style', {})
     print(f"  * Yerleşim: {style.get('placement', 'N/A')}")
     print(f"  * Hiyerarşi: {style.get('hierarchy', 'N/A')}")
+    print(f"  * Kişi Sayısı: {result.get('person_count', 0)}")
     
     movement = result.get('movement', [])
     if movement:
@@ -163,6 +167,8 @@ def print_cli_report(result):
 
 def predict(image_path):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    
     
     # 1. Load Stats
     if not Path(stats_path).exists():
@@ -272,6 +278,8 @@ def predict(image_path):
         "warnings": []
     }
 
+    
+
     # 7. Relationship Analysis & Extensions
     try:
         analyzer = RelationshipAnalyzer(model_path=get_best_yolo_model())
@@ -293,12 +301,13 @@ def predict(image_path):
         # --- HEURISTICS & SYNTHESIS ---
         summary_parts = []
         
-        summary_parts.append(f"Çizim genel olarak **{class_name}** ({tr_emotion(class_name)}) kategorisinde değerlendirilmiştir (Güven: %{conf_score:.0f}).")
-        
         person_count = result_data.get("person_count", 0)
         placement = result_data["style"].get("placement", "")
         p_happy = result_data["probabilities"].get("Happy", 0)
         p_fear = result_data["probabilities"].get("Fear", 0)
+
+        summary_parts.append(f"Çizim genel olarak **{class_name}** ({tr_emotion(class_name)}) kategorisinde değerlendirilmiştir (Güven: %{conf_score:.0f}).")
+        summary_parts.append(f"Tespit edilen kişi sayısı: {person_count}.")
         
         if person_count == 0:
             summary_parts.append("Resimde insan figürü tespit edilememiştir. Bu durum, çocuğun insan ilişkilerinden kaçınma eğilimi veya çizim tarzıyla (soyut/nesne odaklı) ilgili olabilir.")

@@ -69,7 +69,7 @@ if uploaded_file is not None:
                     st.markdown("### 🔍 Detaylı Analiz")
                     
                     m1, m2 = st.columns(2)
-                    m1.metric("Figür Sayısı", result['person_count'])
+                    m1.metric("Kişi Sayısı", result['person_count'])
                     
                     # KFD Details
                     style = result.get('style', {})
